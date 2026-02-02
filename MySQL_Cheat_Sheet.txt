@@ -1,0 +1,271 @@
+====================================
+MYSQL CHEAT SHEET - EXAM PREP
+====================================
+
+=== DATABASE OPERATIONS ===
+
+Create Database:
+    CREATE DATABASE school;
+
+Show All Databases:
+    SHOW DATABASES;
+
+Use a Database:
+    USE school;
+
+Drop Database:
+    DROP DATABASE school;
+
+
+=== TABLE OPERATIONS ===
+
+Create Table:
+    CREATE TABLE products (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        name VARCHAR(50),
+        price DECIMAL(10,2)
+    );
+
+Show All Tables:
+    SHOW TABLES;
+
+Show Table Structure:
+    DESCRIBE students;
+    or
+    DESC students;
+
+Drop Table:
+    DROP TABLE students;
+
+
+=== ALTER TABLE (Modify Structure) ===
+
+Add Column:
+    ALTER TABLE users ADD email VARCHAR(100);
+
+Drop Column:
+    ALTER TABLE users DROP COLUMN email;
+
+Modify Column:
+    ALTER TABLE users MODIFY email VARCHAR(200);
+
+Rename Column:
+    ALTER TABLE users RENAME COLUMN old_name TO new_name;
+
+
+=== SELECT QUERIES (Retrieve Data) ===
+
+Select All:
+    SELECT * FROM students;
+
+Select Specific Columns:
+    SELECT name, age FROM students;
+
+Select with Condition:
+    SELECT * FROM students WHERE age > 18;
+
+Select with Multiple Conditions:
+    SELECT * FROM students WHERE age > 18 AND grade = 'A';
+    SELECT * FROM students WHERE grade = 'A' OR grade = 'B';
+
+Pattern Matching (LIKE):
+    SELECT * FROM students WHERE name LIKE 'A%';      -- Starts with A
+    SELECT * FROM students WHERE name LIKE '%a';      -- Ends with a
+    SELECT * FROM students WHERE name LIKE '%ali%';   -- Contains ali
+    SELECT * FROM students WHERE name LIKE 'A___';    -- A + 3 characters
+
+
+=== SORTING (ORDER BY) ===
+
+Ascending Order (default):
+    SELECT * FROM students ORDER BY marks ASC;
+    or
+    SELECT * FROM students ORDER BY marks;
+
+Descending Order:
+    SELECT * FROM students ORDER BY marks DESC;
+
+
+=== AGGREGATE FUNCTIONS ===
+
+Count Rows:
+    SELECT COUNT(*) FROM students;
+    SELECT COUNT(*) FROM students WHERE age > 18;
+
+Maximum Value:
+    SELECT MAX(salary) FROM employees;
+
+Minimum Value:
+    SELECT MIN(salary) FROM employees;
+
+Average Value:
+    SELECT AVG(marks) FROM students;
+
+Sum of Values:
+    SELECT SUM(salary) FROM employees;
+
+
+=== INSERT DATA ===
+
+Insert Single Row:
+    INSERT INTO students (name, age, grade) VALUES ('Ali', 20, 'A');
+
+Insert Multiple Rows:
+    INSERT INTO students (name, age, grade) VALUES 
+    ('Ali', 20, 'A'),
+    ('Sara', 19, 'B'),
+    ('Ahmed', 21, 'A');
+
+
+=== UPDATE DATA ===
+
+Update Single Row:
+    UPDATE students SET grade = 'A' WHERE id = 5;
+
+Update Multiple Columns:
+    UPDATE students SET grade = 'A', marks = 95 WHERE id = 5;
+
+Update Multiple Rows:
+    UPDATE students SET grade = 'B' WHERE marks < 60;
+
+⚠️ WARNING: Always use WHERE with UPDATE or you'll update ALL rows!
+
+
+=== DELETE DATA ===
+
+Delete Specific Row:
+    DELETE FROM students WHERE id = 5;
+
+Delete Multiple Rows:
+    DELETE FROM students WHERE age < 18;
+
+Delete All Records (keep table):
+    DELETE FROM temp_data;
+
+⚠️ WARNING: DELETE without WHERE removes ALL rows!
+
+
+=== DELETE vs DROP vs TRUNCATE ===
+
+DELETE:
+    - Removes ROWS (data) from a table
+    - Can use WHERE to specify which rows
+    - Table structure remains
+    Example: DELETE FROM students WHERE id = 5;
+
+DROP:
+    - Removes entire DATABASE or TABLE
+    - Deletes everything including structure
+    - Cannot be undone easily
+    Example: DROP TABLE students;
+
+TRUNCATE:
+    - Removes ALL ROWS from table
+    - Keeps table structure
+    - Faster than DELETE
+    - Cannot use WHERE
+    Example: TRUNCATE TABLE students;
+
+
+=== CONSTRAINTS ===
+
+PRIMARY KEY:
+    - Uniquely identifies each row
+    - Cannot be NULL
+    - Only ONE per table
+    - Often used with AUTO_INCREMENT
+    Example: id INT PRIMARY KEY AUTO_INCREMENT
+
+UNIQUE:
+    - Ensures all values are different
+    - CAN be NULL
+    - Can have MULTIPLE unique constraints
+    Example: email VARCHAR(100) UNIQUE
+
+NOT NULL:
+    - Column must have a value
+    Example: name VARCHAR(50) NOT NULL
+
+DEFAULT:
+    - Sets default value if none provided
+    Example: status VARCHAR(20) DEFAULT 'active'
+
+FOREIGN KEY:
+    - Links to PRIMARY KEY in another table
+    - Maintains referential integrity
+    Example:
+    CREATE TABLE orders (
+        id INT PRIMARY KEY,
+        student_id INT,
+        FOREIGN KEY (student_id) REFERENCES students(id)
+    );
+
+
+=== DATA TYPES ===
+
+Numeric:
+    INT - whole numbers
+    DECIMAL(10,2) - decimal numbers (10 digits, 2 after decimal)
+    FLOAT - floating point numbers
+
+Text:
+    CHAR(10) - fixed length (always uses 10 spaces)
+    VARCHAR(100) - variable length (uses only needed space)
+    TEXT - long text
+
+Date/Time:
+    DATE - date only (YYYY-MM-DD)
+    TIME - time only (HH:MM:SS)
+    DATETIME - both date and time
+
+
+=== LIMIT (Restrict Results) ===
+
+Get First 5 Rows:
+    SELECT * FROM students LIMIT 5;
+
+Get Rows 6-10 (offset 5, limit 5):
+    SELECT * FROM students LIMIT 5, 5;
+
+
+=== GROUP BY ===
+
+Group and Count:
+    SELECT grade, COUNT(*) FROM students GROUP BY grade;
+
+Group and Average:
+    SELECT grade, AVG(marks) FROM students GROUP BY grade;
+
+
+=== IMPORTANT TIPS ===
+
+1. Always use WHERE with UPDATE and DELETE to avoid changing all rows
+2. End every query with semicolon ;
+3. String values use single quotes: 'Ali' not "Ali"
+4. Column/table names are case-insensitive but data is case-sensitive
+5. Use DESCRIBE to check table structure before querying
+6. Use SHOW TABLES to see what tables exist
+7. Always backup before using DROP or DELETE
+
+
+=== COMMON MISTAKES TO AVOID ===
+
+❌ select * from marks desc;
+✅ SELECT * FROM students ORDER BY marks DESC;
+
+❌ select * from students update grade = 'A' where id = 5;
+✅ UPDATE students SET grade = 'A' WHERE id = 5;
+
+❌ UPDATE students SET grade = 'A';  -- Updates ALL rows!
+✅ UPDATE students SET grade = 'A' WHERE id = 5;
+
+❌ DELETE is for columns
+✅ DELETE is for ROWS, ALTER TABLE DROP COLUMN is for columns
+
+❌ SELECT MAX(salary) WHERE salary;
+✅ SELECT MAX(salary) FROM employees;
+
+
+====================================
+Good luck on your exam! 🎓
+====================================
